@@ -67,6 +67,60 @@ describe("Donate troops to an ally", () => {
     expect(donor.troops() < donorTroopsBefore).toBe(true);
     expect(recipient.troops() > recipientTroopsBefore).toBe(true);
   });
+
+  it("A donation can take the recipient above their max troops, and they keep it", async () => {
+    const gameID: GameID = "game_id";
+    const game = await setup("ocean_and_land", {
+      infiniteTroops: false,
+      donateTroops: true,
+    });
+
+    const donorInfo = new PlayerInfo(
+      "donor",
+      PlayerType.Human,
+      null,
+      "donor_id",
+    );
+    const recipientInfo = new PlayerInfo(
+      "recipient",
+      PlayerType.Human,
+      null,
+      "recipient_id",
+    );
+    game.addPlayer(donorInfo);
+    game.addPlayer(recipientInfo);
+    const donor = game.player(donorInfo.id);
+    const recipient = game.player(recipientInfo.id);
+
+    game.addExecution(
+      new SpawnExecution(gameID, donorInfo, game.ref(0, 10)),
+      new SpawnExecution(gameID, recipientInfo, game.ref(0, 15)),
+    );
+    donor.createAllianceRequest(recipient)?.accept();
+    // Let both spawn, so the recipient holds land and has a real max
+    for (let i = 0; i < 5; i++) {
+      game.executeNextTick();
+    }
+
+    const recipientMax = game.config().maxTroops(recipient);
+    const donation = Math.floor(recipientMax * 3);
+    donor.addTroops(donation);
+    const recipientTroopsBefore = recipient.troops();
+    game.addExecution(
+      new DonateTroopsExecution(donor, recipientInfo.id, donation),
+    );
+
+    for (let i = 0; i < 20; i++) {
+      game.executeNextTick();
+    }
+
+    expect(recipient.troops()).toBeGreaterThan(
+      game.config().maxTroops(recipient),
+    );
+    expect(recipient.troops()).toBeGreaterThanOrEqual(
+      recipientTroopsBefore + donation,
+    );
+  });
 });
 
 describe("Donate gold to an ally", () => {

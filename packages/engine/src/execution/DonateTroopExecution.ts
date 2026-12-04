@@ -51,10 +51,8 @@ export class DonateTroopsExecution implements Execution {
     }
 
     this.recipient = mg.player(this.recipientID);
+    // No limit from the recipient's maxTroops: a donation may put them above it.
     this.troops ??= mg.config().defaultDonationAmount(this.sender);
-    const maxDonation =
-      mg.config().maxTroops(this.recipient) - this.recipient.troops();
-    this.troops = Math.min(this.troops, maxDonation);
 
     if (this.troops <= 0) {
       this.active = false;
