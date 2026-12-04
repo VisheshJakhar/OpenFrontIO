@@ -140,14 +140,10 @@ export class SendResourceModal extends LitElement {
     return within(p, 0, 100);
   }
 
-  /** Internal capacity only for troops; gold is unlimited. */
+  /** Troops and gold are both unlimited; only a dead target accepts nothing. */
   private getCapacityLeft(): number | null {
     if (!this.isTargetAlive()) return 0;
-    if (this.mode !== "troops") return null;
-    if (!this.gameView || !this.target) return null;
-    const current = this.toNum(this.target.troops());
-    const max = this.toNum(this.gameView.config().maxTroops(this.target));
-    return Math.max(0, max - current);
+    return null;
   }
 
   private getPercentBasis(): number {

@@ -385,6 +385,10 @@ export class Config {
   troopIncreaseRate(player: PlayerLike): number {
     const max = this.maxTroops(player);
 
+    // Above the max (donations can put a player there) troops neither grow
+    // nor are taken away.
+    if (player.troops() >= max) return 0;
+
     let toAdd = 10 + pow(player.troops(), 0.73) / 4;
 
     const ratio = 1 - player.troops() / max;
